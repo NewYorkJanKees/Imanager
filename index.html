@@ -70,237 +70,226 @@ const MODULE_TOPICS = [
   [40, "Toekomst van informatiebeheer", "digitalisering, datagedreven werken, AI, cloud- en ketenontwikkelingen, adaptief beleid en publieke waarden", "het voorbereiden van de informatiehuishouding op blijvende technologische en maatschappelijke verandering"]
 ];
 
-function buildQuestions(id, title, focus, goal) {
+function placeAnswer(correct, distractors, pos) {
+  const opts = [...distractors];
+  opts.splice(pos, 0, correct);
+  return opts;
+}
+
+function buildQuestions(moduleId, title, focus, goal) {
   const lc = title.toLowerCase();
-  const templates = [
+  const raw = [
     [
       `Wat staat centraal bij ${lc} binnen een professionele informatiehuishouding?`,
+      `Het waarborgen van ${focus}`,
       [
-        `Het waarborgen van ${focus}`,
-        `Het zo snel mogelijk verwijderen van alle metadata`,
-        `Het uitsluitend vertrouwen op losse persoonlijke mappen`,
-        `Het openbaar maken van alle informatie zonder uitzonderingen`
+        "Alle metadata direct wissen",
+        "Werken met losse bureaumappen",
+        "Alles klakkeloos openbaar zetten"
       ],
-      0,
       `Bij ${lc} draait het om ${focus} zodat informatie betrouwbaar en bruikbaar blijft.`
     ],
     [
       `Waarom is ${goal} belangrijk bij ${lc}?`,
+      `Het ondersteunt verantwoording, continuïteit en zorgvuldige besluitvorming`,
       [
-        `Het ondersteunt verantwoording, continuïteit en zorgvuldige besluitvorming`,
-        `Het maakt vastlegging van besluiten en context overbodig`,
-        `Het vervangt alle afspraken over toegangsrechten en bewaartermijnen`,
-        `Het zorgt ervoor dat systemen geen exportfuncties meer nodig hebben`
+        "Het maakt vastlegging van besluiten en context overbodig",
+        "Het vervangt alle bewaartermijnen",
+        "Exportfuncties worden overbodig"
       ],
-      0,
       `Door te richten op ${goal} blijft handelen aantoonbaar en informatie goed inzetbaar.`
     ],
     [
       `Wat is een verstandige eerste stap bij het verbeteren van ${lc}?`,
+      `De huidige situatie, knelpunten, risico's en relevante kaders in kaart brengen`,
       [
-        `De huidige situatie, knelpunten, risico's en relevante kaders in kaart brengen`,
-        `Direct zonder analyse alle bestaande structuur en metadata weggooien`,
-        `Alleen een nieuw softwarepakket aanschaffen zonder werkafspraken`,
-        `Wachten tot een audit of incident een probleem aan het licht brengt`
+        "Meteen alle structuur weggooien",
+        "Zonder werkafspraken software kopen",
+        "Wachten op een auditbevinding"
       ],
-      0,
       `Een zorgvuldige analyse van de huidige situatie, risico's en kaders vormt de basis voor passende maatregelen.`
     ],
     [
       `Hoe draagt het vastleggen van context bij aan ${lc}?`,
+      `Het maakt herkomst, doel, samenhang en betekenis van informatie navolgbaar`,
       [
-        `Het maakt herkomst, doel, samenhang en betekenis van informatie navolgbaar`,
-        `Het vergroot uitsluitend de bestandsomvang zonder extra waarde`,
-        `Het voorkomt dat bevoegde gebruikers informatie kunnen terugvinden`,
-        `Het maakt bewaartermijnen en selectieregels overbodig`
+        "Alleen voor grotere bestanden",
+        "Het blokkeert terugvinden",
+        "Selectieregels vervallen hierdoor"
       ],
-      0,
       `Context zorgt ervoor dat informatie ook op langere termijn juist kan worden begrepen en verantwoord.`
     ],
     [
       `Welke aanpak past het best bij het borgen van verantwoordelijkheden rond ${lc}?`,
+      `Duidelijke rollen, taken, mandaten en escalatielijnen vastleggen en toepassen`,
       [
-        `Duidelijke rollen, taken, mandaten en escalatielijnen vastleggen en toepassen`,
-        `De volledige verantwoordelijkheid alleen bij de IT-leverancier leggen`,
-        `Verantwoordelijkheden vaag houden zodat iedereen kan inspringen`,
-        `Alleen regels opstellen voor eindgebruikers zonder beheer of toezicht`
+        "Alles bij de leverancier leggen",
+        "Taken expres vaag houden",
+        "Alleen eindgebruikers aanspreken"
       ],
-      0,
       `Heldere rollen, bevoegdheden en escalatiepaden voorkomen dat taken tussen wal en schip vallen.`
     ],
     [
       `Welk risico ontstaat wanneer ${lc} onvoldoende wordt ingericht of nageleefd?`,
+      `Informatie kan onvindbaar, onvolledig, onbetrouwbaar of niet-compliant raken`,
       [
-        `Informatie kan onvindbaar, onvolledig, onbetrouwbaar of niet-compliant raken`,
-        `Alle informatie wordt vanzelf beter gestructureerd en duurzaam leesbaar`,
-        `Privacy- en beveiligingsrisico's verdwijnen volledig`,
-        `Medewerkers hoeven geen rekening meer te houden met regels`
+        "Bestanden ordenen zichzelf foutloos",
+        "Privacyrisico's verdwijnen vanzelf",
+        "Geen regels meer nodig"
       ],
-      0,
       `Zonder goede inrichting en naleving ontstaan risico's op verlies, onjuiste interpretatie en juridische of operationele problemen.`
     ],
     [
       `Wanneer is een afspraak of maatregel binnen ${lc} in de praktijk effectief?`,
+      `Wanneer deze aansluit op het werk, wordt uitgevoerd en aantoonbaar wordt getoetst`,
       [
-        `Wanneer deze aansluit op het werk, wordt uitgevoerd en aantoonbaar wordt getoetst`,
-        `Wanneer deze alleen in een beleidsdocument staat zonder uitvoering`,
-        `Wanneer uitsluitend een kleine groep specialisten de afspraak kent`,
-        `Wanneer de maatregel nooit wordt geëvalueerd of bijgesteld`
+        "Alleen op papier vastgelegd",
+        "Alleen bekend bij specialisten",
+        "Nooit meer evalueren"
       ],
-      0,
       `Beleid en maatregelen hebben pas waarde als zij uitvoerbaar zijn, in de praktijk werken en worden gecontroleerd.`
     ],
     [
       `Welke rol spelen metadata binnen ${lc}?`,
+      `Zij beschrijven inhoud, context, structuur en beheer van informatieobjecten`,
       [
-        `Zij beschrijven inhoud, context, structuur en beheer van informatieobjecten`,
-        `Zij vervangen de eigenlijke inhoud van een document of dataset volledig`,
-        `Zij zijn uitsluitend bedoeld voor visuele opmaak op het scherm`,
-        `Zij maken classificatie en toegangsbeheer overbodig`
+        "Ze vervangen de hele inhoud",
+        "Alleen voor schermopmaak",
+        "Maakt rechtenbeheer overbodig"
       ],
-      0,
       `Metadata zijn cruciaal om informatie te beschrijven, te beheren, te vinden en duurzaam te begrijpen.`
     ],
     [
       `Hoe ondersteunt een cyclische aanpak (zoals plannen, uitvoeren, controleren en bijstellen) ${lc}?`,
+      `Het houdt afspraken actueel en helpt afwijkingen tijdig te corrigeren`,
       [
-        `Het houdt afspraken actueel en helpt afwijkingen tijdig te corrigeren`,
-        `Het zorgt ervoor dat een eenmalig besluit nooit meer hoeft te worden bekeken`,
-        `Het vervangt alle kwaliteitscontroles door aannames`,
-        `Het richt zich alleen op het verzamelen van losse klachten`
+        "Eenmalig vaststellen volstaat",
+        "Geen controles meer nodig",
+        "Alleen klachten verzamelen"
       ],
-      0,
       `Een verbetercyclus helpt om veranderende processen, systemen en regels structureel bij te houden.`
     ],
     [
       `Wat moet je doen bij onduidelijkheid of twijfel over een regel of standaard bij ${lc}?`,
+      `De actuele gezaghebbende bron raadplegen en de toepasselijkheid op de casus toetsen`,
       [
-        `De actuele gezaghebbende bron raadplegen en de toepasselijkheid op de casus toetsen`,
-        `Afgaan op een verouderde notitie of losse aanname zonder controle`,
-        `Zelf een eigen interpretatie bedenken en die niet vastleggen`,
-        `De twijfel negeren en hopen dat het goed gaat`
+        "Een oude notitie volgen",
+        "Zelf iets verzinnen zonder bron",
+        "De twijfel gewoon negeren"
       ],
-      0,
       `Zorgvuldig informatiebeheer vraagt om toetsing aan actuele, gezaghebbende bronnen en de concrete context.`
     ],
     [
       `Waarom zijn standaarden en eenduidige definities van belang bij ${lc}?`,
+      `Zij bevorderen consistentie, samenwerking, uitwisselbaarheid en herbruikbaarheid`,
       [
-        `Zij bevorderen consistentie, samenwerking, uitwisselbaarheid en herbruikbaarheid`,
-        `Zij dwingen elke afdeling om volstrekt tegenstrijdige begrippen te hanteren`,
-        `Zij zorgen ervoor dat informatie alleen in één gesloten formaat bruikbaar is`,
-        `Zij maken documentatie van uitzonderingen overbodig`
+        "Elke afdeling eigen termen",
+        "Alleen één gesloten formaat",
+        "Uitzonderingen niet meer vastleggen"
       ],
-      0,
       `Gemeenschappelijke standaarden en definities verminderen misverstanden en verbeteren uitwisseling en beheer.`
     ],
     [
       `Welke fase van de levenscyclus moet bij ${lc} in beeld blijven?`,
+      `De hele levenscyclus vanaf ontstaan of ontvangst tot bewaren, overbrengen of vernietigen`,
       [
-        `De hele levenscyclus vanaf ontstaan of ontvangst tot bewaren, overbrengen of vernietigen`,
-        `Alleen de periode nadat informatie al tientallen jaren in een depot staat`,
-        `Alleen papieren stukken die op het bureau liggen`,
-        `Alleen bestanden die dagelijks worden bewerkt`
+        "Pas na tientallen jaren",
+        "Alleen losse papieren vellen",
+        "Alleen dagelijks bewerkte files"
       ],
-      0,
       `Duurzaam beheer begint bij het ontstaan of ontvangen van informatie en loopt door tot aan de eindbestemming.`
     ],
     [
       `Hoe kun je de kwaliteit van ${lc} op een navolgbare manier toetsen?`,
+      `Met vooraf bepaalde criteria, steekproeven en vastgelegde bevindingen`,
       [
-        `Met vooraf bepaalde criteria, steekproeven en vastgelegde bevindingen`,
-        `Door enkel op gevoel aan te nemen dat alles op orde is`,
-        `Door bevindingen en afwijkingen niet te registreren`,
-        `Door alleen naar de uiterlijke presentatie te kijken`
+        "Op gevoel aannemen",
+        "Afwijkingen niet noteren",
+        "Alleen op lay-out letten"
       ],
-      0,
       `Toetsing op basis van duidelijke criteria, steekproeven en vastlegging maakt kwaliteit aantoonbaar.`
     ],
     [
       `Wat hoort in een bruikbare werkinstructie of afspraak over ${lc}?`,
+      `Het doel, de stappen, de betrokken rollen en de omgang met uitzonderingen`,
       [
-        `Het doel, de stappen, de betrokken rollen en de omgang met uitzonderingen`,
-        `Alleen een algemene kreet zonder concrete handvatten`,
-        `Uitsluitend mondelinge tips die nergens zijn terug te vinden`,
-        `Persoonlijke voorkeuren zonder relatie tot proces of norm`
+        "Een algemene kreet zonder stappen",
+        "Alleen losse mondelinge tips",
+        "Louter persoonlijke voorkeuren"
       ],
-      0,
       `Een goede instructie maakt voor medewerkers duidelijk wat er moet gebeuren, wie wat doet en wat bij uitzonderingen geldt.`
     ],
     [
       `Hoe ga je zorgvuldig om met toegang en bevoegdheden bij ${lc}?`,
+      `Op basis van taak, functie en noodzaak, met periodieke controle van rechten`,
       [
-        `Op basis van taak, functie en noodzaak, met periodieke controle van rechten`,
-        `Door standaard iedereen volledige beheer- en wijzigingsrechten te geven`,
-        `Door inloggegevens of wachtwoorden onderling te delen`,
-        `Door verlopen toegangsrechten nooit meer in te trekken`
+        "Iedereen volledige beheerrechten geven",
+        "Wachtwoorden onderling delen",
+        "Verlopen rechten laten staan"
       ],
-      0,
       `Toegang moet passen bij de rol en taak en regelmatig worden beoordeeld om misbruik en lekkage te voorkomen.`
     ],
     [
       `Waarop moet je letten bij de inrichting van voorzieningen of systemen voor ${lc}?`,
+      `Op aansluiting bij werkprocessen, metadata-eisen, beheerfuncties en exportmogelijkheden`,
       [
-        `Op aansluiting bij werkprocessen, metadata-eisen, beheerfuncties en exportmogelijkheden`,
-        `Alleen op de looks van de interface zonder oog voor beheer of continuïteit`,
-        `Op het uitsluiten van gebruikers tijdens de inrichting`,
-        `Op het blokkeren van export en overdraagbaarheid`
+        "Alleen op de schermindeling",
+        "Gebruikers buiten het traject houden",
+        "Export en overdracht blokkeren"
       ],
-      0,
       `Systemen en voorzieningen moeten werkprocessen en beheervereisten ondersteunen, inclusief export en duurzaamheid.`
     ],
     [
       `Hoe maak je beslissingen en afwegingen binnen ${lc} controleerbaar en navolgbaar?`,
+      `Door de onderbouwing, context, bronnen, datum en besluiten vast te leggen`,
       [
-        `Door de onderbouwing, context, bronnen, datum en besluiten vast te leggen`,
-        `Door alleen het eindresultaat te noemen zonder argumentatie`,
-        `Door versies en wijzigingsdata door elkaar te halen`,
-        `Door keuzes pas achteraf te verzinnen zonder bronnen`
+        "Alleen de uitkomst noemen",
+        "Versies en data doorhalen",
+        "Achteraf argumenten bedenken"
       ],
-      0,
       `Het vastleggen van overwegingen, bronnen en besluiten maakt achteraf duidelijk waarom een keuze is gemaakt.`
     ],
     [
       `Wat is de juiste reactie na het signaleren van een knelpunt of afwijking bij ${lc}?`,
+      `De oorzaak analyseren, een verbeteractie met eigenaar beleggen en de opvolging controleren`,
       [
-        `De oorzaak analyseren, een verbeteractie met eigenaar beleggen en de opvolging controleren`,
-        `De afwijking verzwijgen om het rapport netjes te houden`,
-        `Zonder oorzaakanalyse een willekeurige maatregel opleggen`,
-        `Geen eigenaar aanwijzen voor de opvolging`
+        "Het knelpunt verzwijgen",
+        "Zonder analyse iets opleggen",
+        "Geen eigenaar vastleggen"
       ],
-      0,
       `Structurele verbetering vraagt om inzicht in de oorzaak, duidelijke opvolging en controle van het effect.`
     ],
     [
       `Welke samenwerking is vaak nodig om ${lc} goed te laten functioneren?`,
+      `Samenwerking tussen informatieprofessionals, proceseigenaren, IT, privacy/beveiliging en bestuur`,
       [
-        `Samenwerking tussen informatieprofessionals, proceseigenaren, IT, privacy/beveiliging en bestuur`,
-        `Volledige isolatie van informatiebeheer van de rest van de organisatie`,
-        `Afstemming uitsluitend met externe partijen zonder interne gebruikers`,
-        `Het negeren van juridische en technische randvoorwaarden`
+        "Volledig los van de organisatie",
+        "Alleen met externe partijen",
+        "Juridische eisen negeren"
       ],
-      0,
       `Informatiebeheer raakt aan proces, techniek, recht en organisatie; samenwerking is daarom essentieel.`
     ],
     [
       `Wanneer kun je spreken van een duurzaam resultaat bij ${lc}?`,
+      `Wanneer informatie zolang als vereist betrouwbaar, vindbaar, toegankelijk en bruikbaar blijft`,
       [
-        `Wanneer informatie zolang als vereist betrouwbaar, vindbaar, toegankelijk en bruikbaar blijft`,
-        `Wanneer alle bestanden op één losse schijf of map zijn gezet`,
-        `Wanneer er geen regels meer bestaan voor bewaren of vernietigen`,
-        `Wanneer alleen het meest recente bestand bewaard blijft en de rest verdwijnt`
+        "Alles op één schijf gezet",
+        "Geen bewaarregels meer",
+        "Alleen de nieuwste versie bewaard"
       ],
-      0,
       `Duurzaamheid betekent dat informatie gedurende de hele vereiste termijn betrouwbaar en bruikbaar blijft.`
     ]
   ];
 
-  return templates.map(([q, options, answer, explanation]) => ({
-    q,
-    options,
-    answer,
-    explanation
-  }));
+  return raw.map(([q, correct, distractors, explanation], idx) => {
+    const pos = (moduleId + idx * 3 + (idx % 2)) % 4;
+    return {
+      q,
+      options: placeAnswer(correct, distractors, pos),
+      answer: pos,
+      explanation
+    };
+  });
 }
 
 const modules = MODULE_TOPICS.map(([id, title, focus, goal]) => {
