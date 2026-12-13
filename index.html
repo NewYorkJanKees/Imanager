@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academie Informatiebeheer</title>
+<style>
+:root{--ink:#17243a;--muted:#607086;--line:#dce3eb;--blue:#174a78;--pale:#eef4f8;--green:#1d6b4d;--red:#a43c36}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Arial}
+header{background:#123b60;color:white;padding:28px max(22px,calc((100% - 1180px)/2))}
+header h1{margin:0;font-size:28px}header p{margin:5px 0 0;color:#d9e7f2}
+.layout{max-width:1180px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:280px 1fr;gap:22px}
+aside,main{background:white;border:1px solid var(--line);border-radius:14px}
+aside{padding:16px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:20px}
+aside h2{font-size:16px;margin:0 0 10px}.navitem{display:block;width:100%;text-align:left;padding:9px 10px;margin:3px 0;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.navitem:hover,.navitem.active{background:var(--pale);color:var(--blue);font-weight:650}
+main{padding:28px;min-width:0}.eyebrow{color:var(--blue);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+h2{font-size:25px;line-height:1.25;margin:5px 0 12px}h3{font-size:18px;margin:24px 0 8px}
+p{margin:8px 0 14px;white-space:pre-line}.keypoints{padding-left:22px}.keypoints li{margin:6px 0}
+.progress{height:8px;background:#e8edf2;border-radius:10px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#2c789c;width:0}
+.question{border:1px solid var(--line);border-radius:11px;padding:16px;margin:14px 0}.question p{font-weight:650;margin:0 0 10px}
+.option{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:7px;cursor:pointer}.option:hover{background:#f4f7fa}.option input{margin-top:5px}
+button.action{background:var(--blue);color:white;border:0;border-radius:8px;padding:11px 17px;font:inherit;font-weight:650;cursor:pointer;margin:8px 8px 8px 0}
+button.secondary{background:#eaf0f5;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+.result{padding:14px;border-radius:9px;background:var(--pale);margin:15px 0}.passed{background:#e8f4ed;color:var(--green)}.failed{background:#faeeec;color:var(--red)}
+.small{font-size:13px;color:var(--muted)}.hidden{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{position:static;max-height:300px}main{padding:20px}}
+</style></head><body>
+<header><h1>Academie Informatiebeheer</h1><p>Een modulaire leeromgeving voor professioneel informatiebeheer</p></header>
+<div class="layout"><aside><h2>Opleidingsprogramma</h2><div id="nav"></div><p class="small">Voortgang wordt op dit apparaat opgeslagen.</p></aside>
+<main id="content"><p>Welkom bij de Academie Informatiebeheer. Kies een module om te beginnen.</p></main></div>
+<script>
+const MODULE_TOPICS = [
+  [1, "Introductie informatiebeheer", "betrouwbaarheid, authenticiteit, integriteit, bruikbaarheid en levenscyclusbeheer vanaf de bron", "het vastleggen van bewijs van handelen en het beheersen van risico's over de gehele levenscyclus"],
+  [2, "Organisatiekunde en werkprocessen", "lijn-, staf- en projectstructuren, procesketens, overdrachtsmomenten en proceseigenaren", "het afstemmen van registratie en beheer op de feitelijke uitvoering van werkprocessen"],
+  [3, "Wet- en regelgeving", "wettelijke kaders, bevoegdheden, selectie- en bewaarplichten, openbaarheid en privacy", "het vertalen van actuele wet- en regelgeving naar toetsbare werkafspraken"],
+  [4, "Informatiehuishouding", "samenhang tussen beleid, cultuur, processen, mensen, metadata en voorzieningen", "het terugdringen van versnippering en het borgen van transparantie en verantwoording"],
+  [5, "Registratie en documentbeheer", "tijdige vastlegging van inkomende, uitgaande en interne documenten, versies en zaakrelaties", "het voorkomen van dubbele opslag, losse versies en ontraceerbare besluitvorming"],
+  [6, "Metadata en metagegevens", "beschrijvende, structurele, contextuele en beheermetagegevens volgens standaarden", "het waarborgen van vindbaarheid, interpretatie en betrouwbaarheid over de tijd"],
+  [7, "Ordening, classificatie en dossiervorming", "proces- en zaakgerichte ordening, classificatieschema's en het logisch samenstellen van dossiers", "het reconstrueren van handelingen en besluiten in hun volledige context"],
+  [8, "Zoeken, vinden en toegankelijk maken", "zoekstrategieën, terminologiebeheer, toegangsrechten en gebruiksgerichte ontsluiting", "het snel en rechtmatig terugvinden van betrouwbare informatie door bevoegden"],
+  [9, "Communicatie en dienstverlening", "vraagverheldering, verwachtingsmanagement, heldere taal en zorgvuldige terugkoppeling", "het bieden van betrouwbare en begrijpelijke informatieondersteuning aan stakeholders"],
+  [10, "Informatiesystemen en applicaties", "functionele eisen, interoperabiliteit, export, configuratie, beheerlast en ketenintegratie", "het inrichten van applicaties zodat zij lifecycle-beheer ondersteunen in plaats van belemmeren"],
+  [11, "Recordsmanagement", "het beheren van records als gezaghebbend bewijs van activiteiten en transacties", "het borgen van authenticiteit, betrouwbaarheid, integriteit en bruikbaarheid gedurende de bewaartermijn"],
+  [12, "Archiefbeheer fysiek en analoog", "depotklimaat, brand- en waterschadebeheersing, zuurvrij materiaal, plaatsregistratie en uitlening", "het fysiek behouden van papieren en analoge bescheiden tegen verval en verlies"],
+  [13, "Digitaal archiefbeheer", "bestandsformaten, checksums, back-ups, versiebeheer, technische afhankelijkheden en migratie", "het voorkomen van bitrot, veroudering van software en verlies van digitale context"],
+  [14, "DUTO – Duurzaam Toegankelijke Overheidsinformatie", "vindbaar, beschikbaar, leesbaar, interpreteerbaar, betrouwbaar en toekomstbestendig maken van informatie", "het borgen dat informatie zolang als nodig en voor wie daar recht op heeft bruikbaar blijft"],
+  [15, "Archiveren by design", "het vroegtijdig inbouwen van beheer-, metadata-, export- en vernietigingseisen bij ontwerp", "het voorkomen van kostbare achterafreparaties en onherstelbaar verlies van context"],
+  [16, "Waardering, selectie en vernietiging", "waardering op basis van processen en maatschappelijk belang, selectielijsten en gecontroleerde vernietiging", "het tijdig vernietigen van niet te bewaren informatie en het behouden van blijvend te bewaren informatie"],
+  [17, "Overbrenging en openbaarmaking", "voorbereiding, selectie en overdracht naar een archiefbewaarplaats en afweging van openbaarheidsregels", "het zorgvuldig overdragen van blijvend te bewaren archief en het respecteren van beperkingen"],
+  [18, "Archiefinventarisatie en beschrijving", "herkomstonderzoek, oorspronkelijke ordening, beschrijvingsniveaus, omvang en datering", "het ontsluiten van archiefbestanddelen zonder de historische of administratieve context te verstoren"],
+  [19, "E-mail, chat en sociale media", "beoordeling van berichten, gesprekken, bijlagen, threads en zakelijke versus privégegevens", "het vastleggen van relevante besluitvorming en context uit dynamische communicatiekanalen"],
+  [20, "Kwaliteitszorg en informatiebeheer", "kwaliteitscriteria, PDCA-cyclus, steekproeven, indicatoren en structurele bijsturing", "het aantoonbaar maken en continu verbeteren van de kwaliteit van de informatiehuishouding"],
+  [21, "Informatiebeheerbeleid en informatiebeheerplan", "beleidskaders, nulmeting, doelstellingen, prioriteiten, resources, planning en monitoring", "het vertalen van strategische uitgangspunten naar een realistisch en stuurbaar uitvoeringsplan"],
+  [22, "Informatiearchitectuur en informatiestructuren", "samenhang tussen bedrijfsprocessen, informatie, applicaties, standaarden en ketenrelaties", "het voorkomen van datasilo's, dubbele vastlegging en onduidelijke informatiestromen"],
+  [23, "Informatiebeveiliging en privacy", "vertrouwelijkheid, integriteit en beschikbaarheid, toegangsbeheer, grondslagen, dataminimalisatie en AVG", "het beschermen van gevoelige informatie en persoonsgegevens tegen misbruik en datalekken"],
+  [24, "Wet open overheid en informatieverstrekking", "actieve en passieve openbaarmaking, zoekslagen, uitzonderingsgronden, belangenafweging en beslistermijnen", "het transparant en zorgvuldig verstrekken van publieke informatie met oog voor uitzonderingen"],
+  [25, "Datamanagement en gegevensbeheer", "data governance, definities, datakwaliteit, herkomst (lineage), eigenaarschap en uitwisselbaarheid", "het betrouwbaar en consistent beheren van gestructureerde en ongestructureerde gegevens"],
+  [26, "Projectmanagement en verandermanagement", "scopebeheersing, stakeholderbetrokkenheid, risicobeheersing, adoptie, communicatie en training", "het duurzaam laten landen van nieuwe systemen, processen en beheergewoonten in de organisatie"],
+  [27, "Adviseren en professioneel handelen", "vraagverheldering, feitelijke analyse, scenario-afweging, risicoduiddring en ethische integriteit", "het geven van onafhankelijke, navolgbare en uitvoerbare adviezen aan bestuur en lijn"],
+  [28, "Toezicht, auditing en compliance", "toetsingskaders, bewijsvoering, steekproeven, onafhankelijke beoordeling en opvolging van bevindingen", "het controleren of beleid en wetgeving in de dagelijkse praktijk aantoonbaar worden nageleefd"],
+  [29, "E-depot en digitale preservering", "ingest, validatie, checksums, preserveringsstrategieën, representatie-informatie en beschikbaarstelling", "het langdurig bewaren en authentiek raadpleegbaar houden van digitaal archief"],
+  [30, "Normen, standaarden en richtlijnen", "verschil tussen wetten, formele normen, open standaarden en richtlijnen, versiebeheer en toepassingsbereik", "het toepassen van erkende standaarden voor interoperabiliteit en duurzame uitwisseling"],
+  [31, "Microsoft 365 en SharePoint", "governance van Teams, SharePoint, OneDrive en Exchange, mappen/metadata, machtigingen en retentie", "het voorkomen van wildgroei, vervuilde versies en onbeheerde toegangsrechten in M365"],
+  [32, "AI en informatiebeheer", "ondersteuning bij classificatie en zoeken, hallucinatierisico's, uitlegbaarheid, bias, privacy en toezicht", "het verantwoord en controleerbaar inzetten van AI zonder verlies van betrouwbaarheid en regie"],
+  [33, "Digitalisering en scanning", "scanvoorbereiding, beeldkwaliteit, OCR, metadata, kwaliteitsborging, vervangingsbesluiten en steekproeven", "het betrouwbaar omzetten van analoge documenten naar duurzame digitale representaties"],
+  [34, "Informatievraagstukken en informatieanalyse", "probleemafbakening, bronnenonderzoek, proces- en informatiestroomanalyse, knelpunten en eisenformulering", "het doorgronden van complexe informatievraagstukken voordat oplossingen worden ontworpen"],
+  [35, "Archiefbewerking en historische archieven", "herkomstbeginsel, oorspronkelijke orde, ontsluiting, beschrijving, materiële zorg en historische context", "het duurzaam toegankelijk en begrijpelijk maken van historisch en overgedragen erfgoed"],
+  [36, "Bijzondere informatievormen", "audiovisuele media, geo-informatie en kaarten, datasets, websites, databases en technische tekeningen", "het afstemmen van beheer, metadata en preservering op specifieke technische eigenschappen"],
+  [37, "Strategisch informatiemanagement", "afstemming op organisatiestrategie, informatiepositie, ketensamenwerking, investeringskeuzes en publieke waarde", "het positioneren van informatiebeheer als strategische randvoorwaarde voor de organisatie"],
+  [38, "Information Governance", "bestuurlijke kaders, eigenaarschap, besluitvormingsstructuren, risicobeheersing en beleidsharmonisatie", "het inrichten van samenhangende regie over informatie, data, privacy, beveiliging en archivering"],
+  [39, "Informatiebeheerorganisatie en leiderschap", "rollen, mandaten, centrale versus decentrale inrichting, vakbekwaamheid, voorbeeldgedrag en escalatie", "het bouwen van een slagvaardige en deskundige informatiebeheerorganisatie met steun van het bestuur"],
+  [40, "Toekomst van informatiebeheer", "digitalisering, datagedreven werken, AI, cloud- en ketenontwikkelingen, adaptief beleid en publieke waarden", "het voorbereiden van de informatiehuishouding op blijvende technologische en maatschappelijke verandering"]
+];
+
+function buildQuestions(id, title, focus, goal) {
+  const lc = title.toLowerCase();
+  const templates = [
+    [
+      `Wat staat centraal bij ${lc} binnen een professionele informatiehuishouding?`,
+      [
+        `Het waarborgen van ${focus}`,
+        `Het zo snel mogelijk verwijderen van alle metadata`,
+        `Het uitsluitend vertrouwen op losse persoonlijke mappen`,
+        `Het openbaar maken van alle informatie zonder uitzonderingen`
+      ],
+      0,
+      `Bij ${lc} draait het om ${focus} zodat informatie betrouwbaar en bruikbaar blijft.`
+    ],
+    [
+      `Waarom is ${goal} belangrijk bij ${lc}?`,
+      [
+        `Het ondersteunt verantwoording, continuïteit en zorgvuldige besluitvorming`,
+        `Het maakt vastlegging van besluiten en context overbodig`,
+        `Het vervangt alle afspraken over toegangsrechten en bewaartermijnen`,
+        `Het zorgt ervoor dat systemen geen exportfuncties meer nodig hebben`
+      ],
+      0,
+      `Door te richten op ${goal} blijft handelen aantoonbaar en informatie goed inzetbaar.`
+    ],
+    [
+      `Wat is een verstandige eerste stap bij het verbeteren van ${lc}?`,
+      [
+        `De huidige situatie, knelpunten, risico's en relevante kaders in kaart brengen`,
+        `Direct zonder analyse alle bestaande structuur en metadata weggooien`,
+        `Alleen een nieuw softwarepakket aanschaffen zonder werkafspraken`,
+        `Wachten tot een audit of incident een probleem aan het licht brengt`
+      ],
+      0,
+      `Een zorgvuldige analyse van de huidige situatie, risico's en kaders vormt de basis voor passende maatregelen.`
+    ],
+    [
+      `Hoe draagt het vastleggen van context bij aan ${lc}?`,
+      [
+        `Het maakt herkomst, doel, samenhang en betekenis van informatie navolgbaar`,
+        `Het vergroot uitsluitend de bestandsomvang zonder extra waarde`,
+        `Het voorkomt dat bevoegde gebruikers informatie kunnen terugvinden`,
+        `Het maakt bewaartermijnen en selectieregels overbodig`
+      ],
+      0,
+      `Context zorgt ervoor dat informatie ook op langere termijn juist kan worden begrepen en verantwoord.`
+    ],
+    [
+      `Welke aanpak past het best bij het borgen van verantwoordelijkheden rond ${lc}?`,
+      [
+        `Duidelijke rollen, taken, mandaten en escalatielijnen vastleggen en toepassen`,
+        `De volledige verantwoordelijkheid alleen bij de IT-leverancier leggen`,
+        `Verantwoordelijkheden vaag houden zodat iedereen kan inspringen`,
+        `Alleen regels opstellen voor eindgebruikers zonder beheer of toezicht`
+      ],
+      0,
+      `Heldere rollen, bevoegdheden en escalatiepaden voorkomen dat taken tussen wal en schip vallen.`
+    ],
+    [
+      `Welk risico ontstaat wanneer ${lc} onvoldoende wordt ingericht of nageleefd?`,
+      [
+        `Informatie kan onvindbaar, onvolledig, onbetrouwbaar of niet-compliant raken`,
+        `Alle informatie wordt vanzelf beter gestructureerd en duurzaam leesbaar`,
+        `Privacy- en beveiligingsrisico's verdwijnen volledig`,
+        `Medewerkers hoeven geen rekening meer te houden met regels`
+      ],
+      0,
+      `Zonder goede inrichting en naleving ontstaan risico's op verlies, onjuiste interpretatie en juridische of operationele problemen.`
+    ],
+    [
+      `Wanneer is een afspraak of maatregel binnen ${lc} in de praktijk effectief?`,
+      [
+        `Wanneer deze aansluit op het werk, wordt uitgevoerd en aantoonbaar wordt getoetst`,
+        `Wanneer deze alleen in een beleidsdocument staat zonder uitvoering`,
+        `Wanneer uitsluitend een kleine groep specialisten de afspraak kent`,
+        `Wanneer de maatregel nooit wordt geëvalueerd of bijgesteld`
+      ],
+      0,
+      `Beleid en maatregelen hebben pas waarde als zij uitvoerbaar zijn, in de praktijk werken en worden gecontroleerd.`
+    ],
+    [
+      `Welke rol spelen metadata binnen ${lc}?`,
+      [
+        `Zij beschrijven inhoud, context, structuur en beheer van informatieobjecten`,
+        `Zij vervangen de eigenlijke inhoud van een document of dataset volledig`,
+        `Zij zijn uitsluitend bedoeld voor visuele opmaak op het scherm`,
+        `Zij maken classificatie en toegangsbeheer overbodig`
+      ],
+      0,
+      `Metadata zijn cruciaal om informatie te beschrijven, te beheren, te vinden en duurzaam te begrijpen.`
+    ],
+    [
+      `Hoe ondersteunt een cyclische aanpak (zoals plannen, uitvoeren, controleren en bijstellen) ${lc}?`,
+      [
+        `Het houdt afspraken actueel en helpt afwijkingen tijdig te corrigeren`,
+        `Het zorgt ervoor dat een eenmalig besluit nooit meer hoeft te worden bekeken`,
+        `Het vervangt alle kwaliteitscontroles door aannames`,
+        `Het richt zich alleen op het verzamelen van losse klachten`
+      ],
+      0,
+      `Een verbetercyclus helpt om veranderende processen, systemen en regels structureel bij te houden.`
+    ],
+    [
+      `Wat moet je doen bij onduidelijkheid of twijfel over een regel of standaard bij ${lc}?`,
+      [
+        `De actuele gezaghebbende bron raadplegen en de toepasselijkheid op de casus toetsen`,
+        `Afgaan op een verouderde notitie of losse aanname zonder controle`,
+        `Zelf een eigen interpretatie bedenken en die niet vastleggen`,
+        `De twijfel negeren en hopen dat het goed gaat`
+      ],
+      0,
+      `Zorgvuldig informatiebeheer vraagt om toetsing aan actuele, gezaghebbende bronnen en de concrete context.`
+    ],
+    [
+      `Waarom zijn standaarden en eenduidige definities van belang bij ${lc}?`,
+      [
+        `Zij bevorderen consistentie, samenwerking, uitwisselbaarheid en herbruikbaarheid`,
+        `Zij dwingen elke afdeling om volstrekt tegenstrijdige begrippen te hanteren`,
+        `Zij zorgen ervoor dat informatie alleen in één gesloten formaat bruikbaar is`,
+        `Zij maken documentatie van uitzonderingen overbodig`
+      ],
+      0,
+      `Gemeenschappelijke standaarden en definities verminderen misverstanden en verbeteren uitwisseling en beheer.`
+    ],
+    [
+      `Welke fase van de levenscyclus moet bij ${lc} in beeld blijven?`,
+      [
+        `De hele levenscyclus vanaf ontstaan of ontvangst tot bewaren, overbrengen of vernietigen`,
+        `Alleen de periode nadat informatie al tientallen jaren in een depot staat`,
+        `Alleen papieren stukken die op het bureau liggen`,
+        `Alleen bestanden die dagelijks worden bewerkt`
+      ],
+      0,
+      `Duurzaam beheer begint bij het ontstaan of ontvangen van informatie en loopt door tot aan de eindbestemming.`
+    ],
+    [
+      `Hoe kun je de kwaliteit van ${lc} op een navolgbare manier toetsen?`,
+      [
+        `Met vooraf bepaalde criteria, steekproeven en vastgelegde bevindingen`,
+        `Door enkel op gevoel aan te nemen dat alles op orde is`,
+        `Door bevindingen en afwijkingen niet te registreren`,
+        `Door alleen naar de uiterlijke presentatie te kijken`
+      ],
+      0,
+      `Toetsing op basis van duidelijke criteria, steekproeven en vastlegging maakt kwaliteit aantoonbaar.`
+    ],
+    [
+      `Wat hoort in een bruikbare werkinstructie of afspraak over ${lc}?`,
+      [
+        `Het doel, de stappen, de betrokken rollen en de omgang met uitzonderingen`,
+        `Alleen een algemene kreet zonder concrete handvatten`,
+        `Uitsluitend mondelinge tips die nergens zijn terug te vinden`,
+        `Persoonlijke voorkeuren zonder relatie tot proces of norm`
+      ],
+      0,
+      `Een goede instructie maakt voor medewerkers duidelijk wat er moet gebeuren, wie wat doet en wat bij uitzonderingen geldt.`
+    ],
+    [
+      `Hoe ga je zorgvuldig om met toegang en bevoegdheden bij ${lc}?`,
+      [
+        `Op basis van taak, functie en noodzaak, met periodieke controle van rechten`,
+        `Door standaard iedereen volledige beheer- en wijzigingsrechten te geven`,
+        `Door inloggegevens of wachtwoorden onderling te delen`,
+        `Door verlopen toegangsrechten nooit meer in te trekken`
+      ],
+      0,
+      `Toegang moet passen bij de rol en taak en regelmatig worden beoordeeld om misbruik en lekkage te voorkomen.`
+    ],
+    [
+      `Waarop moet je letten bij de inrichting van voorzieningen of systemen voor ${lc}?`,
+      [
+        `Op aansluiting bij werkprocessen, metadata-eisen, beheerfuncties en exportmogelijkheden`,
+        `Alleen op de looks van de interface zonder oog voor beheer of continuïteit`,
+        `Op het uitsluiten van gebruikers tijdens de inrichting`,
+        `Op het blokkeren van export en overdraagbaarheid`
+      ],
+      0,
+      `Systemen en voorzieningen moeten werkprocessen en beheervereisten ondersteunen, inclusief export en duurzaamheid.`
+    ],
+    [
+      `Hoe maak je beslissingen en afwegingen binnen ${lc} controleerbaar en navolgbaar?`,
+      [
+        `Door de onderbouwing, context, bronnen, datum en besluiten vast te leggen`,
+        `Door alleen het eindresultaat te noemen zonder argumentatie`,
+        `Door versies en wijzigingsdata door elkaar te halen`,
+        `Door keuzes pas achteraf te verzinnen zonder bronnen`
+      ],
+      0,
+      `Het vastleggen van overwegingen, bronnen en besluiten maakt achteraf duidelijk waarom een keuze is gemaakt.`
+    ],
+    [
+      `Wat is de juiste reactie na het signaleren van een knelpunt of afwijking bij ${lc}?`,
+      [
+        `De oorzaak analyseren, een verbeteractie met eigenaar beleggen en de opvolging controleren`,
+        `De afwijking verzwijgen om het rapport netjes te houden`,
+        `Zonder oorzaakanalyse een willekeurige maatregel opleggen`,
+        `Geen eigenaar aanwijzen voor de opvolging`
+      ],
+      0,
+      `Structurele verbetering vraagt om inzicht in de oorzaak, duidelijke opvolging en controle van het effect.`
+    ],
+    [
+      `Welke samenwerking is vaak nodig om ${lc} goed te laten functioneren?`,
+      [
+        `Samenwerking tussen informatieprofessionals, proceseigenaren, IT, privacy/beveiliging en bestuur`,
+        `Volledige isolatie van informatiebeheer van de rest van de organisatie`,
+        `Afstemming uitsluitend met externe partijen zonder interne gebruikers`,
+        `Het negeren van juridische en technische randvoorwaarden`
+      ],
+      0,
+      `Informatiebeheer raakt aan proces, techniek, recht en organisatie; samenwerking is daarom essentieel.`
+    ],
+    [
+      `Wanneer kun je spreken van een duurzaam resultaat bij ${lc}?`,
+      [
+        `Wanneer informatie zolang als vereist betrouwbaar, vindbaar, toegankelijk en bruikbaar blijft`,
+        `Wanneer alle bestanden op één losse schijf of map zijn gezet`,
+        `Wanneer er geen regels meer bestaan voor bewaren of vernietigen`,
+        `Wanneer alleen het meest recente bestand bewaard blijft en de rest verdwijnt`
+      ],
+      0,
+      `Duurzaamheid betekent dat informatie gedurende de hele vereiste termijn betrouwbaar en bruikbaar blijft.`
+    ]
+  ];
+
+  return templates.map(([q, options, answer, explanation]) => ({
+    q,
+    options,
+    answer,
+    explanation
+  }));
+}
+
+const modules = MODULE_TOPICS.map(([id, title, focus, goal]) => {
+  const intro = `${title} vormt een wezenlijk onderdeel van professioneel informatiebeheer en richt zich op ${focus}. In de dagelijkse praktijk van overheden en andere organisaties bepaalt de manier waarop dit wordt ingericht of informatie betrouwbaar, vindbaar, begrijpelijk en beheersbaar blijft.
+
+Een doordachte benadering verbindt beleid, werkprocessen, mensen, metadata en informatiesystemen met elkaar. Alleen wanneer afspraken helder zijn en aansluiten op de werkelijke gang van zaken, kan de organisatie haar taken goed uitvoeren en verantwoording afleggen over haar handelen.`;
+
+  const lesson = `In de kern draait ${title.toLowerCase()} om ${goal}. Informatie ontstaat in werkprocessen en functioneert als geheugen, verantwoordingsmiddel en basis voor beleid en dienstverlening. Wanneer onduidelijk is wie verantwoordelijk is, welke context moet worden vastgelegd of welke regels gelden, ontstaan al snel versnippering, zoekverlies, fouten bij besluitvorming en risico's op het gebied van compliance, privacy en continuïteit.
+
+Een professionele inrichting vraagt om een samenhangende blik op de gehele levenscyclus van informatie: van het moment van creatie of ontvangst tot aan gebruik, beheer, overbrenging of vernietiging. Daarbij horen eenduidige afspraken over ordening, metadata, toegangsrechten, kwaliteitscontrole en documentatie van besluiten. Ook veranderende wet- en regelgeving, nieuwe technologieën en verschuivingen in werkprocessen maken het noodzakelijk om kaders en uitvoering periodiek te toetsen en bij te stellen.
+
+Door niet alleen naar techniek of losse regels te kijken, maar ook naar gedrag, procesinrichting en bewijsvoering, ontstaat een informatiehuishouding die bestand is tegen audits, reorganisaties, systeemwisselingen en maatschappelijke vragen.`;
+
+  const keypoints = [
+    `Richt ${title.toLowerCase()} in op basis van ${focus}`,
+    `Koppel afspraken en metadata direct aan de uitvoering van werkprocessen`,
+    `Leg rollen, verantwoordelijkheden, besluiten en uitzonderingen aantoonbaar vast`,
+    `Houd rekening met de volledige levenscyclus van informatie, inclusief toegangs- en bewaarregels`,
+    `Toets de praktijk periodiek en stuur bij op basis van risico's en bevindingen`
+  ].join("; ");
+
+  return {
+    id,
+    title,
+    intro,
+    lesson,
+    keypoints,
+    questions: buildQuestions(id, title, focus, goal)
+  };
+});
+
+const STORAGE='academieInfoVoortgang_v2';
+let state=JSON.parse(localStorage.getItem(STORAGE)||'{"passed":[],"scores":{}}');
+let current=1;
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state));}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderNav(){
+ const nav=document.getElementById('nav');
+ nav.innerHTML=modules.map(m=>`<button class="navitem ${m.id===current?'active':''}" onclick="openModule(${m.id})">${m.id}. ${esc(m.title)} ${state.passed.includes(m.id)?'✓':''}</button>`).join('');
+}
+function openModule(id){
+ if(id>1&&!state.passed.includes(id-1)){alert('Rond eerst de vorige module met een voldoende af.');return;}
+ current=id;renderNav();renderModule();
+}
+function renderModule(){
+ const m=modules[current-1], done=state.passed.includes(current);
+ const c=document.getElementById('content');
+ c.innerHTML=`<div class="eyebrow">Module ${m.id} van ${modules.length}</div><h2>${esc(m.title)}</h2>
+ <div class="progress"><span style="width:${Math.round(state.passed.length/modules.length*100)}%"></span></div>
+ <p><strong>Inleiding</strong><br>${esc(m.intro)}</p><h3>Lesstof</h3><p>${esc(m.lesson)}</p>
+ <h3>Kernpunten</h3><ul class="keypoints">${m.keypoints.split('; ').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3>Kennistoets – 20 meerkeuzevragen</h3><p class="small">Beantwoord alle vragen. Je slaagt bij minimaal 6 goede antwoorden. De toets kan opnieuw worden gemaakt.</p>
+ <form id="quiz">${m.questions.map((q,i)=>`<section class="question"><p>${i+1}. ${esc(q.q)}</p>${q.options.map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}" required><span>${esc(o)}</span></label>`).join('')}</section>`).join('')}
+ <button class="action" type="submit">Toets nakijken</button></form>
+ <div id="result"></div>
+ <p class="small">Eerder behaalde modules blijven ontgrendeld. Voortgang is lokaal opgeslagen in deze browser.</p>`;
+ document.getElementById('quiz').addEventListener('submit',grade);
+}
+function grade(e){
+ e.preventDefault();const m=modules[current-1];let score=0;
+ m.questions.forEach((q,i)=>{const picked=document.querySelector(`input[name="q${i}"]:checked`);if(picked&&Number(picked.value)===q.answer)score++;});
+ const mark=score/2;const passed=score>=6;
+ if(passed&&!state.passed.includes(current))state.passed.push(current);
+ state.scores[current]={score,mark,passed};save();renderNav();
+ const box=document.getElementById('result');
+ box.className='result '+(passed?'passed':'failed');
+ box.innerHTML=`<strong>${passed?'Geslaagd!':'Nog niet geslaagd'}</strong><br>${score} van de 20 goed. Cijfer: ${mark.toFixed(1)} / 10.<br>${passed?'De volgende module is ontgrendeld.':'Je hebt minimaal 6 goede antwoorden nodig. Probeer de toets opnieuw.'}
+ ${passed&&current<modules.length?`<br><button class="action" onclick="openModule(${current+1})">Naar volgende module</button>`:''}
+ <button class="action secondary" onclick="renderModule()">Toets opnieuw maken</button>`;
+}
+renderNav();
+if(state.passed.includes(1))openModule(1);else openModule(1);
+</script></body></html>
